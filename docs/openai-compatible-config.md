@@ -158,6 +158,29 @@ curl -X PUT "http://localhost:8765/api/v1/config/" \
 
 ---
 
+### 5. Chỉ đổi LLM, giữ nguyên Embedder và kho vector
+
+Nếu đã có dữ liệu, bạn có thể thay riêng LLM bằng `PUT /api/v1/config/mem0/llm`. Gửi trực tiếp đối tượng gồm `provider` và `config`. Thao tác này thay toàn bộ cấu hình LLM, kể cả các tùy chọn như `temperature`, nhưng giữ nguyên Embedder và kho vector.
+
+Ví dụ dưới đây dùng API EU của GreenPT. Đặt biến `GREENPT_API_KEY` trong môi trường **máy chủ** (với Docker Compose, dùng `api/.env` rồi tạo lại container `openmemory-mcp`). Không đưa khóa thật vào lệnh hoặc Git. Máy chủ lưu chuỗi `env:GREENPT_API_KEY` và đọc biến khi khởi tạo Mem0.
+
+```bash
+curl -fsS -X PUT "http://localhost:8765/api/v1/config/mem0/llm" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "provider": "openai",
+    "config": {
+      "model": "deepseek-v4.1-flash-1214",
+      "api_key": "env:GREENPT_API_KEY",
+      "openai_base_url": "https://api.greenpt.ai/v1"
+    }
+  }'
+```
+
+Nếu dùng khóa có tín dụng API, bạn cũng có thể đổi `model` thành `glm-5.4`. Phản hồi thành công chỉ xác nhận đã lưu cấu hình. Khi Mem0 gọi LLM, dữ liệu đầu vào sẽ được gửi đến nhà cung cấp mới và có thể phát sinh chi phí.
+
+---
+
 ## Xác nhận cấu hình
 
 Sau khi gửi lệnh cấu hình, kiểm tra lại bằng:
